@@ -1,52 +1,58 @@
 #include "polygon.hpp"
+#include <algorithm>
+#include <cmath>
 #include <stdexcept>
 
-namespace yapparov
-{
-  const double half = 2.0;
+namespace yapparov {
+  const double two = 2.0;
+  const double cent_del = 3.0;
+  const int min_ver_count = 3;
 
   Polygon::Polygon(const point_t* ver, int size)
   {
-    if (ver == nullptr || size < 3)
-    {
+    if (ver == nullptr || size < min_ver_count) {
       throw std::invalid_argument("invalid polygon");
+    }
+    double sum = 0.0;
+    double sum_x = 0.0;
+    double sum_y = 0.0;
+    for (int i = 0; i < size; i++) {
+      const point_t& a = ver[i];
+      const point_t& b = ver[(i + 1) % size];
+      const double p = a.x * b.y - b.x * a.y;
+      sum += p;
+      sum_x += (a.x + b.x) * p;
+      sum_y += (a.y + b.y) * p;
+    }
+    if (sum == 0.0) {
+      throw std::invalid_argument("zero sum");
     }
     size_ = size;
     ver_ = new point_t[size_];
-    cent_.x = 0.0;
-    cent_.y = 0.0;
-    for (int i = 0; i < size_; i++)
-    {
+    for (int i = 0; i < size_; i++) {
       ver_[i] = ver[i];
-      cent_.x += ver[i].x;
-      cent_.y += ver[i].y;
     }
-    cent_.x /= size_;
-    cent_.y /= size_;
+    cent_.x = sum_x / (cent_del * sum);
+    cent_.y = sum_y / (cent_del * sum);
   }
 
-  Polygon::Polygon(const Polygon& p)
+  Polygon::Polygon(const Polygon& p):
+    cent_(p.cent_),
+    ver_(new point_t[p.size_]),
+    size_(p.size_)
   {
-    size_ = p.size_;
-    ver_ = new point_t[size_];
-    for (int i = 0; i < size_; i++)
-    {
+    for (int i = 0; i < size_; i++) {
       ver_[i] = p.ver_[i];
     }
-    cent_.x = p.cent_.x;
-    cent_.y = p.cent_.y;
   }
 
-  Polygon::Polygon(Polygon&& p) noexcept
+  Polygon::Polygon(Polygon&& p) noexcept:
+    cent_(p.cent_),
+    ver_(p.ver_),
+    size_(p.size_)
   {
-    ver_ = p.ver_;
-    size_ = p.size_;
-    cent_.x = p.cent_.x;
-    cent_.y = p.cent_.y;
     p.ver_ = nullptr;
     p.size_ = 0;
-    p.cent_.x = 0.0;
-    p.cent_.y = 0.0;
   }
 
   Polygon::~Polygon()
@@ -56,35 +62,28 @@ namespace yapparov
 
   Polygon& Polygon::operator=(const Polygon& p)
   {
-    if (this != &p)
-    {
-      point_t* const new_ver = new point_t[p.size_];
-      for (int i = 0; i < p.size_; i++)
-      {
+    if (this != &p) {
+      point_t* new_ver = new point_t[p.size_];
+      for (int i = 0; i < p.size_; i++) {
         new_ver[i] = p.ver_[i];
       }
       delete[] ver_;
       ver_ = new_ver;
       size_ = p.size_;
-      cent_.x = p.cent_.x;
-      cent_.y = p.cent_.y;
+      cent_ = p.cent_;
     }
     return *this;
   }
 
   Polygon& Polygon::operator=(Polygon&& p) noexcept
   {
-    if (this != &p)
-    {
+    if (this != &p) {
       delete[] ver_;
       ver_ = p.ver_;
       size_ = p.size_;
-      cent_.x = p.cent_.x;
-      cent_.y = p.cent_.y;
+      cent_ = p.cent_;
       p.ver_ = nullptr;
       p.size_ = 0;
-      p.cent_.x = 0.0;
-      p.cent_.y = 0.0;
     }
     return *this;
   }
@@ -92,16 +91,12 @@ namespace yapparov
   double Polygon::getArea() const
   {
     double sum = 0.0;
-    for (int i = 0; i < size_; i++)
-    {
-      const int next = (i + 1) % size_;
-      sum += ver_[i].x * ver_[next].y - ver_[next].x * ver_[i].y;
+    for (int i = 0; i < size_; i++) {
+      const point_t& a = ver_[i];
+      const point_t& b = ver_[(i + 1) % size_];
+      sum += a.x * b.y - b.x * a.y;
     }
-    if (sum < 0.0)
-    {
-      sum = -sum;
-    }
-    return sum / half;
+    return std::abs(sum) / two;
   }
 
   rectangle_t Polygon::getFrameRect() const
@@ -110,44 +105,23 @@ namespace yapparov
     double max_x = ver_[0].x;
     double min_y = ver_[0].y;
     double max_y = ver_[0].y;
-    for (int i = 1; i < size_; i++)
-    {
-      if (ver_[i].x < min_x)
-      {
-        min_x = ver_[i].x;
-      }
-      if (ver_[i].x > max_x)
-      {
-        max_x = ver_[i].x;
-      }
-      if (ver_[i].y < min_y)
-      {
-        min_y = ver_[i].y;
-      }
-      if (ver_[i].y > max_y)
-      {
-        max_y = ver_[i].y;
-      }
+    for (int i = 1; i < size_; ++i) {
+      min_x = std::min(min_x, ver_[i].x);
+      max_x = std::max(max_x, ver_[i].x);
+      min_y = std::min(min_y, ver_[i].y);
+      max_y = std::max(max_y, ver_[i].y);
     }
-    rectangle_t rect;
-    rect.width = max_x - min_x;
-    rect.height = max_y - min_y;
-    rect.pos.x = (min_x + max_x) / half;
-    rect.pos.y = (min_y + max_y) / half;
-    return rect;
+    return rectangle_t(max_x - min_x, max_y - min_y, point_t((min_x + max_x) / two, (min_y + max_y) / two));
   }
 
   void Polygon::move(const point_t& p)
   {
-    const double dx = p.x - cent_.x;
-    const double dy = p.y - cent_.y;
-    move(dx, dy);
+    move(p.x - cent_.x, p.y - cent_.y);
   }
 
   void Polygon::move(double x, double y)
   {
-    for (int i = 0; i < size_; i++)
-    {
+    for (int i = 0; i < size_; i++) {
       ver_[i].x += x;
       ver_[i].y += y;
     }
@@ -157,12 +131,10 @@ namespace yapparov
 
   void Polygon::scale(double k)
   {
-    if (k <= 0.0)
-    {
+    if (k <= 0.0) {
       throw std::invalid_argument("invalid scale");
     }
-    for (int i = 0; i < size_; i++)
-    {
+    for (int i = 0; i < size_; i++) {
       ver_[i].x = cent_.x + (ver_[i].x - cent_.x) * k;
       ver_[i].y = cent_.y + (ver_[i].y - cent_.y) * k;
     }

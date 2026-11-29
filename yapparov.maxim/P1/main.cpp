@@ -4,18 +4,48 @@
 
 namespace yapparov
 {
-  int func();
+  class ISeqProperty
+  {
+  private:
+    virtual int res() const = 0;
+    virtual void obr(int i) = 0;
+  public:
+    int operator()() const;
+    void operator()(int i);
+    virtual ~ISeqProperty() = default;
+  };
+
+  class MinCounter: public ISeqProperty
+  {
+  private:
+    int min_;
+    int count_;
+    int res() const override;
+    void obr(int i) override;
+  public:
+    MinCounter();
+  };
 }
 
 int main()
 {
   try
   {
-    const int result = yapparov::func();
-    std::cout << result << "\n";
-    return 0;
+    yapparov::MinCounter c;
+    yapparov::ISeqProperty& prop = c;
+    int x = 0;
+    while (std::cin >> x)
+    {
+      if (x == 0)
+      {
+        std::cout << prop() << '\n';
+        return 0;
+      }
+      prop(x);
+    }
+    throw std::invalid_argument("invalid x");
   }
-  catch (const std::exception &e)
+  catch (const std::exception& e)
   {
     std::cerr << e.what() << '\n';
     return 1;
@@ -24,28 +54,36 @@ int main()
 
 namespace yapparov
 {
-  int func()
+  int ISeqProperty::operator()() const
   {
-    int x = 0;
-    int min = 0;
-    int count = 0;
+    return res();
+  }
 
-    while (std::cin >> x)
+  void ISeqProperty::operator()(int i)
+  {
+    obr(i);
+  }
+
+  MinCounter::MinCounter():
+    min_(0),
+    count_(0)
+  {}
+
+  void MinCounter::obr(int i)
+  {
+    if (count_ == 0 || i < min_)
     {
-      if (x == 0)
-      {
-        return count;
-      }
-      if (count == 0 || x < min)
-      {
-        min = x;
-        count = 1;
-      }
-      else if (x == min)
-      {
-        ++count;
-      }
+      min_ = i;
+      count_ = 1;
     }
-    throw std::invalid_argument("invalid x");
+    else if (i == min_)
+    {
+      ++count_;
+    }
+  }
+
+  int MinCounter::res() const
+  {
+    return count_;
   }
 }

@@ -42,7 +42,14 @@ namespace yapparov {
       min_y = std::min(min_y, ver_[i].y);
       max_y = std::max(max_y, ver_[i].y);
     }
-    return rectangle_t(max_x - min_x, max_y - min_y, point_t((min_x + max_x) / two, (min_y + max_y) / two));
+    point_t center;
+    center.x = (min_x + max_x) / two;
+    center.y = (min_y + max_y) / two;
+    rectangle_t res;
+    res.width = max_x - min_x;
+    res.height = max_y - min_y;
+    res.pos = center;
+    return res;
   }
 
   void Complexquad::move(const point_t& p)

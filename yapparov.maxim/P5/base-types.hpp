@@ -3,15 +3,15 @@
 
 namespace yapparov
 {
-  class point_t
+  struct point_t
   {
-  public:
-    double x, y;
+    double x;
+    double y;
   };
-  class rectangle_t
+  struct rectangle_t
   {
-  public:
-    double width, height;
+    double width;
+    double height;
     point_t pos;
   };
 }

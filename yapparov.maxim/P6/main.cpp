@@ -9,6 +9,9 @@
 namespace yapparov
 {
   const double two = 2.0;
+  const double rect_width = 4.0;
+  const double rect_height = 2.0;
+  const int poly_size = 5;
 
   void scaleShapes(CompositeShape& shapes, const point_t& p, double k)
   {
@@ -88,9 +91,9 @@ int main()
   const point_t poly[5] = {{0.0, 0.0}, {4.0, 0.0}, {4.0, 3.0}, {2.0, 5.0}, {0.0, 3.0}};
   try
   {
-    Rectangle rectangle(4.0, 2.0, rect_pos);
+    Rectangle rectangle(rect_width, rect_height, rect_pos);
     Complexquad complexquad(quad_a, quad_b, quad_c, quad_d);
-    Polygon polygon(poly, 5);
+    Polygon polygon(poly, poly_size);
     CompositeShape shapes;
     shapes.append(rectangle);
     shapes.append(complexquad);

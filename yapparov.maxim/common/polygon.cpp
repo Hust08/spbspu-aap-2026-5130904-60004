@@ -34,7 +34,7 @@ namespace yapparov
     {
       throw std::invalid_argument("zero sum");
     }
-    point_t* new_ver = new point_t[size];
+    point_t* const new_ver = new point_t[size];
     for (int i = 0; i < size; i++)
     {
       new_ver[i] = ver[i];
@@ -74,7 +74,7 @@ namespace yapparov
   {
     if (this != &p)
     {
-      point_t* new_ver = new point_t[p.size_];
+      point_t* const new_ver = new point_t[p.size_];
       for (int i = 0; i < p.size_; i++)
       {
         new_ver[i] = p.ver_[i];

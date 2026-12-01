@@ -1,11 +1,11 @@
 #include <algorithm>
 #include <iostream>
 #include <stdexcept>
-#include "base-types.hpp"
-#include "complexquad.hpp"
-#include "polygon.hpp"
-#include "rectangle.hpp"
-#include "shape.hpp"
+#include "../common/base-types.hpp"
+#include "../common/complexquad.hpp"
+#include "../common/polygon.hpp"
+#include "../common/rectangle.hpp"
+#include "../common/shape.hpp"
 
 namespace yapparov
 {

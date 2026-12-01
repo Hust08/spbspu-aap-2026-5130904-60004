@@ -12,6 +12,7 @@ namespace yapparov
     point_t cent_;
   public:
     Rectangle(double width, double height, const point_t& cent);
+    Shape* clone() const override;
     double getArea() const override;
     rectangle_t getFrameRect() const override;
     void move(const point_t& p) override;

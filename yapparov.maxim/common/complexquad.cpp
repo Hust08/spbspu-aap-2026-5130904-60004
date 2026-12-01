@@ -23,6 +23,11 @@ namespace yapparov
     cent_.y = a.y + (b.y - a.y) * t;
   }
 
+  Shape* Complexquad::clone() const
+  {
+    return new Complexquad(*this);
+  }
+
   double Complexquad::getArea() const
   {
     const double first

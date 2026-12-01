@@ -17,6 +17,7 @@ namespace yapparov
     ~Polygon() override;
     Polygon& operator=(const Polygon& p);
     Polygon& operator=(Polygon&& p) noexcept;
+    Shape* clone() const override;
     double getArea() const override;
     rectangle_t getFrameRect() const override;
     void move(const point_t& p) override;

@@ -9,7 +9,10 @@ namespace yapparov
   const double cent_del = 3.0;
   const int min_ver_count = 3;
 
-  Polygon::Polygon(const point_t* ver, int size)
+  Polygon::Polygon(const point_t* ver, int size):
+    cent_{0.0, 0.0},
+    ver_(nullptr),
+    size_(0)
   {
     if (ver == nullptr || size < min_ver_count)
     {
@@ -31,12 +34,13 @@ namespace yapparov
     {
       throw std::invalid_argument("zero sum");
     }
-    size_ = size;
-    ver_ = new point_t[size_];
-    for (int i = 0; i < size_; i++)
+    point_t* new_ver = new point_t[size];
+    for (int i = 0; i < size; i++)
     {
-      ver_[i] = ver[i];
+      new_ver[i] = ver[i];
     }
+    ver_ = new_ver;
+    size_ = size;
     cent_.x = sum_x / (cent_del * sum);
     cent_.y = sum_y / (cent_del * sum);
   }
@@ -70,7 +74,7 @@ namespace yapparov
   {
     if (this != &p)
     {
-      point_t* const new_ver = new point_t[p.size_];
+      point_t* new_ver = new point_t[p.size_];
       for (int i = 0; i < p.size_; i++)
       {
         new_ver[i] = p.ver_[i];
@@ -95,6 +99,11 @@ namespace yapparov
       p.size_ = 0;
     }
     return *this;
+  }
+
+  Shape* Polygon::clone() const
+  {
+    return new Polygon(*this);
   }
 
   double Polygon::getArea() const

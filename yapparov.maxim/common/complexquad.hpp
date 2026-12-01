@@ -11,6 +11,7 @@ namespace yapparov
     point_t cent_;
   public:
     Complexquad(const point_t& a, const point_t& b, const point_t& c, const point_t& d);
+    Shape* clone() const override;
     double getArea() const override;
     rectangle_t getFrameRect() const override;
     void move(const point_t& p) override;

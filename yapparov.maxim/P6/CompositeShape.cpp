@@ -87,10 +87,10 @@ namespace yapparov
     {
       throw std::out_of_range("invalid index");
     }
-    Shape** new_shapes = new Shape*[size_ + 1];
+    Shape** const new_shapes = new Shape*[size_ + 1];
     try
     {
-      Shape* new_shape = shape.clone();
+      Shape* const new_shape = shape.clone();
       for (int j = 0; j < i; ++j)
       {
         new_shapes[j] = shapes_[j];

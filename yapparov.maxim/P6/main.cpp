@@ -1,7 +1,7 @@
 #include "CompositeShape.hpp"
-#include "complexquad.hpp"
-#include "polygon.hpp"
-#include "rectangle.hpp"
+#include "../common/complexquad.hpp"
+#include "../common/polygon.hpp"
+#include "../common/rectangle.hpp"
 #include <algorithm>
 #include <iostream>
 #include <stdexcept>

@@ -91,9 +91,9 @@ int main()
   const point_t poly[5] = {{0.0, 0.0}, {4.0, 0.0}, {4.0, 3.0}, {2.0, 5.0}, {0.0, 3.0}};
   try
   {
-    Rectangle rectangle(rect_width, rect_height, rect_pos);
-    Complexquad complexquad(quad_a, quad_b, quad_c, quad_d);
-    Polygon polygon(poly, poly_size);
+    const Rectangle rectangle(rect_width, rect_height, rect_pos);
+    const Complexquad complexquad(quad_a, quad_b, quad_c, quad_d);
+    const Polygon polygon(poly, poly_size);
     CompositeShape shapes;
     shapes.append(rectangle);
     shapes.append(complexquad);

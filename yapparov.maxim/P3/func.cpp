@@ -2,14 +2,16 @@
 
 namespace yapparov
 {
-  std::size_t numRow(const int *data, std::size_t str, std::size_t stb)
+  size_t numRow(const int *data, size_t str, size_t stb)
   {
-    std::size_t best_row = 0;
-    std::size_t best_len = 0;
-    for (std::size_t i = 0; i < str; ++i)
+    size_t best_row = 0;
+    size_t best_len = 0;
+
+    for (size_t i = 0; i < str; ++i)
     {
-      std::size_t cur = 0;
-      for (std::size_t j = 0; j < stb; ++j)
+      size_t cur = 0;
+
+      for (size_t j = 0; j < stb; ++j)
       {
         if (j > 0 && data[i * stb + j] == data[i * stb + j - 1])
         {
@@ -27,6 +29,7 @@ namespace yapparov
         }
       }
     }
+
     return best_row;
   }
 }

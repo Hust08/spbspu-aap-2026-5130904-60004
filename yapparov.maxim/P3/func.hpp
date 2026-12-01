@@ -5,7 +5,8 @@
 
 namespace yapparov
 {
-  std::size_t numRow(const int *data, std::size_t str, std::size_t stb);
+  const size_t maxElements = 10000;
+  size_t numRow(const int *data, size_t str, size_t stb);
 }
 
 #endif
